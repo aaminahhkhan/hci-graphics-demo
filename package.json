@@ -1,0 +1,17 @@
+{
+  "name": "solestudio",
+  "version": "1.0.0",
+  "description": "SoleStudio - interactive 3D sneaker configurator (HCI & Computer Graphics Assignment 2)",
+  "author": "Amina Khan",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=iife --target=es2020 --minify --banner:js=\"/* SoleStudio build file (made by esbuild from src/). Readable code is in src/main.js and src/shoe.js. Includes Three.js r170 (MIT licence). */\" --outfile=app.bundle.js"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.2"
+  }
+}

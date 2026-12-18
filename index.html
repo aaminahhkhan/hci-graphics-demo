@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoleStudio - 3D Sneaker Configurator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== 3D STAGE (left, largest area) ===== -->
+  <main id="stage" class="stage" aria-label="3D sneaker preview">
+    <canvas id="scene" tabindex="0" aria-label="3D sneaker. Drag to orbit, scroll to zoom, right-drag to pan, click a part to edit it."></canvas>
+
+    <header class="brand">
+      <span class="logo" aria-hidden="true">&#9670;</span>
+      <h1>SoleStudio</h1>
+      <span class="sub">Design your sneaker</span>
+    </header>
+
+    <div id="tip" class="tip" role="status"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Camera views: bottom-centre, big targets, close to where the eyes are -->
+    <nav class="views" aria-label="Camera views">
+      <button class="view-btn" data-view="threeQuarter" aria-pressed="false">3/4 view</button>
+      <button class="view-btn" data-view="front" aria-pressed="false">Front</button>
+      <button class="view-btn" data-view="side" aria-pressed="false">Side</button>
+      <button class="view-btn" data-view="back" aria-pressed="false">Back</button>
+      <button class="view-btn" data-view="top" aria-pressed="false">Top</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button id="autoCam" class="view-btn toggle" aria-pressed="false">&#8635; Auto-orbit</button>
+    </nav>
+
+    <div class="hint" aria-hidden="true">
+      <span>Drag: orbit</span><span>Scroll: zoom</span><span>Right-drag: pan</span><span>Click a part: edit</span>
+      <b id="fps">-- fps</b>
+    </div>
+  </main>
+
+  <!-- ===== CONTROL PANEL (right) ===== -->
+  <aside class="panel" aria-label="Customisation controls">
+
+    <section class="card">
+      <h2><span class="step">1</span> Choose a part</h2>
+      <div id="partList" class="part-list" role="radiogroup" aria-label="Shoe part"></div>
+      <p class="current">Editing <b id="selName">Upper</b>: <span id="selColor">Snow White</span></p>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">2</span> Colour &amp; finish</h2>
+      <div id="swatches" class="swatches" role="radiogroup" aria-label="Colour"></div>
+      <div id="finishes" class="segs" role="radiogroup" aria-label="Surface finish"></div>
+      <div class="row-actions">
+        <button id="undoBtn" class="btn ghost" type="button" disabled>&#8630; Undo <kbd>Ctrl+Z</kbd></button>
+        <button id="resetAll" class="btn ghost" type="button">Reset design</button>
+      </div>
+    </section>
+
+    <details class="card" open>
+      <summary><h2><span class="step">3</span> Move, turn &amp; resize</h2></summary>
+      <label class="slider"><span>Rotate (turn)</span><output id="tfRyOut">0°</output>
+        <input id="tfRy" type="range" min="-180" max="180" step="1" value="0"></label>
+      <label class="slider"><span>Tilt</span><output id="tfRxOut">0°</output>
+        <input id="tfRx" type="range" min="-45" max="45" step="1" value="0"></label>
+      <label class="slider"><span>Size</span><output id="tfSOut">100%</output>
+        <input id="tfS" type="range" min="50" max="150" step="1" value="100"></label>
+      <label class="slider"><span>Move left / right</span><output id="tfPxOut">0.00</output>
+        <input id="tfPx" type="range" min="-1.5" max="1.5" step="0.05" value="0"></label>
+      <label class="slider"><span>Lift up</span><output id="tfPyOut">0.00</output>
+        <input id="tfPy" type="range" min="0" max="1.5" step="0.05" value="0"></label>
+      <div class="row-actions">
+        <button id="spinBtn" class="btn ghost toggle" type="button" aria-pressed="false">&#8635; Spin shoe</button>
+        <button id="resetTf" class="btn ghost" type="button">Reset <kbd>R</kbd></button>
+      </div>
+      <p class="keys">Keyboard: <kbd>&larr;</kbd><kbd>&rarr;</kbd> turn, <kbd>&uarr;</kbd><kbd>&darr;</kbd> tilt, <kbd>+</kbd><kbd>-</kbd> size, <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</p>
+    </details>
+
+    <details class="card">
+      <summary><h2><span class="step">4</span> Lighting</h2></summary>
+      <label class="slider"><span>Ambient light</span><output id="lgAmbOut">0.9</output>
+        <input id="lgAmb" type="range" min="0" max="2" step="0.05" value="0.9"></label>
+      <label class="slider"><span>Sun light (directional)</span><output id="lgKeyOut">2.6</output>
+        <input id="lgKey" type="range" min="0" max="6" step="0.1" value="2.6"></label>
+      <label class="slider"><span>Sun direction</span><output id="lgKeyAngOut">40°</output>
+        <input id="lgKeyAng" type="range" min="0" max="360" step="1" value="40"></label>
+      <label class="slider"><span>Spot bulb (point light)</span><output id="lgRimOut">22</output>
+        <input id="lgRim" type="range" min="0" max="60" step="1" value="22"></label>
+      <label class="check"><input id="rimOrbit" type="checkbox"> Let the bulb circle the shoe</label>
+      <div class="row-actions"><button id="resetLights" class="btn ghost" type="button">Reset lighting</button></div>
+    </details>
+  </aside>
+</div>
+<script src="app.bundle.js"></script>
+</body>
+</html>

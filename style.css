@@ -1,0 +1,407 @@
+/* =========================================================
+   SoleStudio - style.css
+   Light theme. Big click targets (44px or more) for Fitts's Law,
+   cards with numbered steps (Gestalt: grouping by proximity and
+   common region), one accent colour for everything clickable.
+   ========================================================= */
+
+:root {
+  --bg: #eef1f6;          /* page background */
+  --stage-top: #f7f8fb;   /* 3D stage gradient top */
+  --stage-bot: #dfe4ee;   /* 3D stage gradient bottom */
+  --panel: #ffffff;
+  --card: #ffffff;
+  --line: #dde2ec;        /* borders */
+  --text: #1c2233;
+  --muted: #5d6781;
+  --accent: #2a49e0;      /* the one "you can click this" colour */
+  --accent-soft: #e6ebff;
+  --focus: #ff8a1f;       /* orange focus ring, easy to see on blue and white */
+  --radius: 12px;
+  --tap: 44px;            /* minimum touch / click target size */
+  --panel-w: 360px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.4 "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* ---------- main layout: stage on the left, panel on the right ---------- */
+.app {
+  display: grid;
+  grid-template-columns: 1fr var(--panel-w);
+  height: 100vh;
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, var(--stage-top) 0%, var(--stage-bot) 100%);
+}
+
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: grab;
+}
+#scene:active { cursor: grabbing; }
+#scene.over-part { cursor: pointer; }
+#scene:focus-visible { box-shadow: inset 0 0 0 3px var(--focus); }
+
+/* ---------- brand / title (top-left) ---------- */
+.brand {
+  position: absolute;
+  top: 18px;
+  left: 22px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  pointer-events: none;
+}
+.brand .logo { color: var(--accent); font-size: 22px; }
+.brand h1 { margin: 0; font-size: 22px; letter-spacing: .3px; }
+.brand .sub { color: var(--muted); font-size: 14px; }
+
+/* ---------- hover tooltip that follows the mouse ---------- */
+.tip {
+  position: absolute;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(28, 34, 51, .9);
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(14px, 14px);
+  transition: opacity .12s;
+}
+.tip.show { opacity: 1; }
+
+/* ---------- toast message (top-centre) ---------- */
+.toast {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translate(-50%, -8px);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--text);
+  color: #fff;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- camera view buttons (bottom-centre) ---------- */
+.views {
+  position: absolute;
+  left: 50%;
+  bottom: 52px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: 0 6px 22px rgba(30, 40, 80, .14);
+  max-width: calc(100% - 24px);
+}
+.view-btn {
+  min-height: var(--tap);
+  min-width: 64px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;     /* labels must never wrap onto two lines */
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.view-btn:hover { background: var(--accent-soft); color: var(--accent); }
+.view-btn[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.views .sep { width: 1px; height: 26px; background: var(--line); margin: 0 4px; }
+
+/* ---------- control hints + fps (bottom strip of the stage) ---------- */
+.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 14px;
+  color: var(--muted);
+  font-size: 13px;
+  pointer-events: none;
+}
+.hint b {
+  position: absolute;
+  right: 14px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .8);
+  color: var(--text);
+  font: 600 12px/1.4 Consolas, monospace;
+}
+
+/* ---------- right control panel ---------- */
+.panel {
+  overflow-y: auto;
+  padding: 16px;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 14px;
+}
+.card h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+.step {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+}
+
+/* collapsible cards (steps 3 and 4) */
+details.card > summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -6px 0;
+}
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary h2 { margin: 0; }
+details.card > summary::after {
+  content: "\25BE";            /* small down arrow = "this opens" (affordance) */
+  color: var(--muted);
+  font-size: 18px;
+  transition: transform .2s;
+}
+details.card:not([open]) > summary::after { transform: rotate(-90deg); }
+details.card[open] > summary { margin-bottom: 10px; }
+
+/* ---------- step 1: part list ---------- */
+.part-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.part-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.part-btn:hover { border-color: var(--accent); }
+.part-btn[aria-checked="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.part-btn .dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, .25);
+}
+.current { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+.current b { color: var(--text); }
+
+/* ---------- step 2: colour swatches (grid of 5) ---------- */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.swatch {
+  aspect-ratio: 1;
+  min-height: var(--tap);
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, .12);
+  cursor: pointer;
+  position: relative;
+  transition: transform .12s;
+}
+.swatch:hover { transform: scale(1.08); }
+.swatch[aria-checked="true"] {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--accent);
+}
+.swatch[aria-checked="true"]::after {   /* tick mark so the choice is not shown by colour only */
+  content: "\2713";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--tick, #fff);
+}
+
+/* segmented control for the surface finish */
+.segs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.seg {
+  min-height: var(--tap);
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.seg:last-child { border-right: 0; }
+.seg:hover { background: var(--accent-soft); }
+.seg[aria-checked="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+
+/* ---------- buttons ---------- */
+.row-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.btn {
+  flex: 1;
+  min-height: var(--tap);
+  padding: 0 12px;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn.ghost {
+  border: 1px solid var(--accent);
+  background: #fff;
+  color: var(--accent);
+}
+.btn.ghost:hover { background: var(--accent-soft); }
+.btn.toggle[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.btn:disabled {
+  border-color: var(--line);
+  color: #a3aabb;
+  background: #f6f7fa;
+  cursor: not-allowed;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 5px;
+  margin: 0 1px;
+  border: 1px solid #c9cfdc;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: #f6f7fa;
+  color: var(--text);
+  font: 600 11px/1.4 Consolas, monospace;
+  text-align: center;
+}
+.btn kbd { margin-left: 6px; }
+.btn:disabled kbd { color: #a3aabb; }
+
+/* ---------- sliders ---------- */
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 8px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+.slider output {
+  min-width: 48px;
+  text-align: right;
+  font: 600 13px Consolas, monospace;
+  color: var(--accent);
+}
+.slider input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 32px;          /* taller hit area than the visible track */
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.keys { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.9; }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  font-size: 14px;
+  cursor: pointer;
+}
+.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+/* ---------- keyboard focus: always visible (orange ring) ---------- */
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible,
+.swatch:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- small screens: panel goes under the 3D view ---------- */
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; grid-template-rows: 60vh auto; height: auto; }
+  .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+  .views { bottom: 46px; gap: 2px; }
+  .view-btn { min-width: 0; padding: 0 10px; }
+  .hint span { display: none; }
+  .brand .sub { display: none; }
+}
+@media (max-width: 520px) {
+  .views .sep, #autoCam { display: none; }
+}
